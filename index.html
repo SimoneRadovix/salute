@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SALUTE">
+<meta name="theme-color" content="#0a1a12">
+<title>Progetto SALUTE</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1D9E75;
+  --green-dark: #0F6E56;
+  --green-light: #E1F5EE;
+  --bg: #0a1a12;
+  --bg2: #0f2218;
+  --bg3: #162d1e;
+  --card: #1a3326;
+  --card2: #1e3d2e;
+  --border: rgba(29,158,117,0.18);
+  --text: #e8f5ef;
+  --text2: #8fbda0;
+  --text3: #5a8a6e;
+  --amber: #EF9F27;
+  --blue: #378ADD;
+  --purple: #7F77DD;
+  --teal: #5DCAA5;
+  --pink: #D4537E;
+  --safe-top: env(safe-area-inset-top, 44px);
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+/* APP SHELL */
+.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+/* STATUS BAR SPACER */
+.status-bar { height: var(--safe-top); background: var(--bg); flex-shrink: 0; }
+
+/* HEADER */
+.header {
+  flex-shrink: 0;
+  padding: 12px 20px 14px;
+  background: var(--bg);
+  border-bottom: 0.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-logo { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--green); letter-spacing: -0.5px; }
+.header-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.header-date { text-align: right; font-size: 12px; color: var(--text2); }
+
+/* NAV */
+.nav {
+  flex-shrink: 0;
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 0.5px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  color: var(--text3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.nav-btn.active { color: var(--green); border-bottom-color: var(--green); font-weight: 500; }
+
+/* CONTENT */
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 0 var(--safe-bottom); }
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-sm { padding: 12px; }
+
+/* TODAY HERO */
+.today-hero {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.today-hero::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.today-hero-label { font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.today-hero-day { font-family: 'DM Serif Display', serif; font-size: 28px; color: #fff; margin-bottom: 2px; }
+.today-hero-note { font-size: 13px; color: rgba(255,255,255,0.75); }
+.today-hero-kcal { position: absolute; top: 20px; right: 20px; text-align: right; }
+.today-hero-kcal-num { font-size: 26px; font-weight: 600; color: #fff; }
+.today-hero-kcal-label { font-size: 11px; color: rgba(255,255,255,0.7); }
+
+/* MEAL CARDS */
+.meal-card {
+  background: var(--card);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.meal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.meal-header-left { display: flex; align-items: center; gap: 12px; }
+.meal-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.meal-name { font-size: 15px; font-weight: 500; }
+.meal-time { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.meal-kcal { font-size: 16px; font-weight: 600; }
+.meal-chevron { font-size: 12px; color: var(--text3); transition: transform 0.25s; margin-left: 8px; }
+.meal-card.open .meal-chevron { transform: rotate(180deg); }
+
+/* FOOD LIST */
+.food-list { display: none; border-top: 0.5px solid var(--border); }
+.meal-card.open .food-list { display: block; }
+.food-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 0.5px solid rgba(255,255,255,0.04);
+}
+.food-row:last-child { border-bottom: none; }
+.food-name { font-size: 14px; color: var(--text); flex: 1; }
+.food-qty { font-size: 12px; color: var(--text3); margin: 0 12px; }
+.food-kcal-badge { font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 8px; }
+.food-total-row { display: flex; justify-content: space-between; padding: 10px 16px; background: var(--card2); }
+.food-total-label { font-size: 13px; font-weight: 500; color: var(--text2); }
+.food-total-val { font-size: 13px; font-weight: 600; }
+
+/* PROGRESS BAR */
+.progress-wrap { background: rgba(255,255,255,0.08); border-radius: 99px; height: 5px; margin-top: 8px; }
+.progress-bar { height: 5px; border-radius: 99px; transition: width 0.5s; }
+
+/* METRIC GRID */
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metric-card { background: var(--card); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px; }
+.metric-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.metric-val { font-size: 22px; font-weight: 600; }
+.metric-unit { font-size: 13px; font-weight: 400; color: var(--text3); }
+
+/* WEEK PILLS */
+.week-pills { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 16px; }
+.week-pills::-webkit-scrollbar { display: none; }
+.week-pill {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  border: 0.5px solid var(--border);
+  background: var(--card);
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.week-pill.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 500; }
+
+/* SECTION TITLE */
+.section-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text); margin-bottom: 12px; margin-top: 4px; }
+.section-sub { font-size: 12px; color: var(--text3); margin-bottom: 14px; margin-top: -8px; }
+
+/* DAILY KCAL BAR CHART */
+.kcal-chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; margin-bottom: 6px; }
+.kcal-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.kcal-bar { width: 100%; border-radius: 6px 6px 0 0; transition: height 0.4s; min-height: 4px; }
+.kcal-bar-label { font-size: 10px; color: var(--text3); }
+.kcal-bar-val { font-size: 10px; font-weight: 500; }
+
+/* WATER TRACKER */
+.water-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.water-drop { width: 36px; height: 36px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; border: 1.5px solid; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: all 0.2s; }
+.water-drop.filled { background: var(--blue); border-color: var(--blue); }
+.water-drop.empty { background: transparent; border-color: var(--border); }
+
+/* BOTTOM SAFE AREA */
+.bottom-spacer { height: 20px; }
+
+/* ALARMS INFO */
+.alarm-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 0.5px solid var(--border); }
+.alarm-row:last-child { border-bottom: none; }
+.alarm-time { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--green); min-width: 90px; }
+.alarm-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.alarm-name { font-size: 15px; font-weight: 500; }
+.alarm-tip { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* PILL TAG */
+.pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; margin-right: 4px; margin-top: 4px; }
+
+/* OBIETTIVO */
+.goal-hero { text-align: center; padding: 24px 16px; }
+.goal-ring { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--border); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; position: relative; }
+.goal-ring-fill { position: absolute; inset: -3px; border-radius: 50%; }
+.goal-kg { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--text); }
+.goal-label { font-size: 12px; color: var(--text3); }
+
+/* SMOOTH SCROLL */
+.content { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="status-bar"></div>
+
+  <div class="header">
+    <div>
+      <div class="header-logo">Progetto SALUTE</div>
+      <div class="header-sub">Simone Radovix</div>
+    </div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPage('oggi')">Oggi</button>
+    <button class="nav-btn" onclick="showPage('settimana')">Settimana</button>
+    <button class="nav-btn" onclick="showPage('acqua')">Acqua</button>
+    <button class="nav-btn" onclick="showPage('obiettivo')">Obiettivo</button>
+    <button class="nav-btn" onclick="showPage('notifiche')">Notifiche</button>
+  </div>
+
+  <div class="content">
+
+    <!-- OGGI -->
+    <div class="page active" id="page-oggi">
+      <div class="today-hero" id="todayHero">
+        <div class="today-hero-label">Menu di oggi</div>
+        <div class="today-hero-day" id="todayName">—</div>
+        <div class="today-hero-note" id="todayNote">—</div>
+        <div class="today-hero-kcal">
+          <div class="today-hero-kcal-num" id="todayKcal">—</div>
+          <div class="today-hero-kcal-label">kcal totali</div>
+        </div>
+      </div>
+
+      <div class="section-title">I tuoi pasti</div>
+      <div id="mealCards"></div>
+      <div class="bottom-spacer"></div>
+    </div>
+
+    <!-- SETTIMANA -->
+    <div class="page" id="page-settimana">
+      <div class="section-title">Menu settimanale</div>
+      <div class="week-pills" id="weekPills"></div>
+      <div class="today-hero" id="weekHero" style="margin-bottom:14px;">
+        <div class="today-hero-label">Giorno selezionato</div>
+        <div class="today-hero-day" id="weekDayName">—</div>
+        <div class="today-hero-note" id="weekDayNote">—</div>
+        <div class="today-hero-kcal">
+          <div class="today-hero-kcal-num" id="weekDayKcal">—</div>
+          <div class="today-hero-kcal-label">kcal</div>
+        </div>
+      </div>
+      <div id="weekMealCards"></div>
+      <div class="bottom-spacer"></div>
+    </div>
+
+    <!-- ACQUA -->
+    <div class="page" id="page-acqua">
+      <div class="section-title">Idratazione</div>
+      <div class="section-sub">Obiettivo: minimo 2,5 L al giorno</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+          <span style="font-size:14px;color:var(--text2);">Bicchieri bevuti oggi</span>
+          <span style="font-size:22px;font-weight:600;color:var(--blue)" id="waterCount">0</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="waterBar" style="width:0%;background:var(--blue)"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px;" id="waterLabel">0 / 10 bicchieri (250ml ciascuno)</div>
+        <div class="water-grid" id="waterDrops"></div>
+      </div>
+      <div class="card" style="margin-top:4px;">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;">Regole di idratazione</div>
+        <div style="font-size:13px;color:var(--text3);line-height:1.7;">
+          ✦ 200 ml acqua appena svegli (prima delle 6:00)<br>
+          ✦ 200 ml prima, durante e dopo ogni pasto<br>
+          ✦ Min. 500 ml tè al giorno con zenzero<br>
+          ✦ Un sorso ogni 2 bocconi durante i pasti
+        </div>
+      </div>
+      <div class="card" style="margin-top:4px;">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px;">Tè consigliati</div>
+        <div>
+          <span class="pill" style="background:rgba(29,158,117,0.15);color:var(--teal);">Menta</span>
+          <span class="pill" style="background:rgba(29,158,117,0.15);color:var(--teal);">Camomilla</span>
+          <span class="pill" style="background:rgba(29,158,117,0.15);color:var(--teal);">Finocchio</span>
+          <span class="pill" style="background:rgba(29,158,117,0.15);color:var(--teal);">Ortica</span>
+          <span class="pill" style="background:rgba(29,158,117,0.15);color:var(--teal);">Salvia</span>
+          <span class="pill" style="background:rgba(29,158,117,0.15);color:var(--teal);">Lavanda</span>
+          <span class="pill" style="background:rgba(239,159,39,0.15);color:var(--amber);">+ Zenzero</span>
+        </div>
+      </div>
+      <div class="bottom-spacer"></div>
+    </div>
+
+    <!-- OBIETTIVO -->
+    <div class="page" id="page-obiettivo">
+      <div class="section-title">Il tuo obiettivo</div>
+      <div class="card" style="text-align:center;padding:24px 16px;">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:16px;text-transform:uppercase;letter-spacing:1px;">Percorso di dimagrimento</div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:24px;margin-bottom:20px;">
+          <div>
+            <div style="font-family:'DM Serif Display',serif;font-size:36px;color:var(--text);">88</div>
+            <div style="font-size:12px;color:var(--text3);">kg iniziali</div>
+          </div>
+          <div style="font-size:28px;color:var(--green);">→</div>
+          <div>
+            <div style="font-family:'DM Serif Display',serif;font-size:36px;color:var(--green);">75</div>
+            <div style="font-size:12px;color:var(--text3);">kg obiettivo</div>
+          </div>
+        </div>
+        <div class="progress-wrap" style="height:8px;margin-bottom:8px;">
+          <div class="progress-bar" style="width:0%;background:var(--green);height:8px;" id="goalBar"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text3);" id="goalText">Inserisci il tuo peso per vedere il progresso</div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Da perdere</div>
+          <div class="metric-val" style="color:var(--pink);">13 <span class="metric-unit">kg</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tempo stimato</div>
+          <div class="metric-val" style="color:var(--amber);">5 <span class="metric-unit">mesi</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Ritmo consigliato</div>
+          <div class="metric-val" style="color:var(--teal);font-size:16px;">0.5-1 <span class="metric-unit">kg/sett.</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Kcal giornaliere</div>
+          <div class="metric-val" style="color:var(--green);font-size:15px;">1800 <span class="metric-unit">target</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:12px;">Aggiorna il tuo peso</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="number" id="weightInput" placeholder="es. 87.5" step="0.1" style="flex:1;padding:10px 14px;border-radius:12px;border:0.5px solid var(--border);background:var(--bg3);color:var(--text);font-size:16px;font-family:'DM Sans',sans-serif;">
+          <button onclick="saveWeight()" style="padding:10px 18px;border-radius:12px;background:var(--green);color:#fff;border:none;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;">Salva</button>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px;" id="weightHistory"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;">Tappe intermedie</div>
+        <div id="milestones"></div>
+      </div>
+      <div class="bottom-spacer"></div>
+    </div>
+
+    <!-- NOTIFICHE -->
+    <div class="page" id="page-notifiche">
+      <div class="section-title">Orari dei pasti</div>
+      <div class="section-sub">Imposta questi promemoria su iPhone</div>
+      <div class="card">
+        <div class="alarm-row">
+          <div class="alarm-icon" style="background:rgba(239,159,39,0.15);">☀️</div>
+          <div class="alarm-time">6:00</div>
+          <div>
+            <div class="alarm-name">Colazione</div>
+            <div class="alarm-tip">Avena, yogurt, frutta e semi</div>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-icon" style="background:rgba(29,158,117,0.15);">🍎</div>
+          <div class="alarm-time">10:00</div>
+          <div>
+            <div class="alarm-name">Spuntino mattina</div>
+            <div class="alarm-tip">Gallette o cracker integrali</div>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-icon" style="background:rgba(55,138,221,0.15);">🍽</div>
+          <div class="alarm-time">13:00</div>
+          <div>
+            <div class="alarm-name">Pranzo</div>
+            <div class="alarm-tip">Pasto principale — vedi il menu</div>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-icon" style="background:rgba(29,158,117,0.15);">🍓</div>
+          <div class="alarm-time">16:30</div>
+          <div>
+            <div class="alarm-name">Spuntino pomeriggio</div>
+            <div class="alarm-tip">Frutta + 10 mandorle</div>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-icon" style="background:rgba(127,119,221,0.15);">🌙</div>
+          <div class="alarm-time">20:00</div>
+          <div>
+            <div class="alarm-name">Cena</div>
+            <div class="alarm-tip">Proteina + verdure + carboidrato</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:4px;">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;">Come impostare i promemoria su iPhone</div>
+        <div style="font-size:13px;color:var(--text3);line-height:1.8;">
+          <b style="color:var(--text);">1.</b> Apri l'app <b style="color:var(--text);">Promemoria</b> sul tuo iPhone<br>
+          <b style="color:var(--text);">2.</b> Premi <b style="color:var(--text);">+</b> per creare un nuovo promemoria<br>
+          <b style="color:var(--text);">3.</b> Scrivi il nome del pasto (es. "Colazione SALUTE")<br>
+          <b style="color:var(--text);">4.</b> Attiva <b style="color:var(--text);">Data e ora</b> e imposta l'orario<br>
+          <b style="color:var(--text);">5.</b> Attiva <b style="color:var(--text);">Ripeti</b> → scegli <b style="color:var(--text);">Ogni giorno</b>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:4px;background:rgba(29,158,117,0.08);border-color:rgba(29,158,117,0.3);">
+        <div style="font-size:13px;color:var(--green);line-height:1.7;">
+          <b>Regola fondamentale:</b> mastica ogni boccone almeno 15 volte e bevi un sorso d'acqua ogni 2 bocconi. Mangiare lentamente aumenta il senso di sazietà.
+        </div>
+      </div>
+      <div class="bottom-spacer"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// DATA
+var DAYS = [
+  {
+    name: "Lunedi", short: "LUN", pranzoNote: "Carbo + proteina vegetale",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 },
+          { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 },
+          { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 },
+          { f: "Mirtilli e fragole", q: "150g", kcal: 62 },
+          { f: "Yogurt greco (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Gallette di riso", q: "3 gallette (30g)", kcal: 114 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata mista + pomodori", q: "150g", kcal: 35 },
+          { f: "Olio extravergine d'oliva", q: "20ml", kcal: 176 },
+          { f: "Pasta di farro", q: "120g", kcal: 396 },
+          { f: "Fagioli borlotti", q: "160g", kcal: 179 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [
+          { f: "Lamponi e fragole", q: "170g", kcal: 62 },
+          { f: "Mandorle", q: "10 mandorle", kcal: 88 }
+        ]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Zucchine e carote al vapore", q: "200g", kcal: 52 },
+          { f: "Sogliola al vapore/piastra", q: "180g", kcal: 144 },
+          { f: "Patate lesse", q: "240g", kcal: 187 }
+        ]}
+    ]
+  },
+  {
+    name: "Martedi", short: "MAR", pranzoNote: "Carne",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 }, { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 }, { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 }, { f: "Melograno e lamponi", q: "150g", kcal: 80 },
+          { f: "Yogurt naturale (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Cracker integrali", q: "1 pacchetto (30g)", kcal: 120 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata verde con cetrioli", q: "150g", kcal: 22 },
+          { f: "Petto di pollo alla piastra", q: "160g", kcal: 187 },
+          { f: "Patate al forno", q: "200g", kcal: 156 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [{ f: "Fragole", q: "170g", kcal: 55 }, { f: "Mandorle", q: "10 mandorle", kcal: 88 }]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Minestrone di verdure", q: "300ml", kcal: 75 },
+          { f: "Mozzarella", q: "200g", kcal: 496 },
+          { f: "Pane integrale", q: "80g", kcal: 196 }
+        ]}
+    ]
+  },
+  {
+    name: "Mercoledi", short: "MER", pranzoNote: "Carbo + proteina vegetale",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 }, { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 }, { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 }, { f: "Mirtilli", q: "150g", kcal: 52 },
+          { f: "Yogurt greco (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Gallette di mais", q: "3 gallette (30g)", kcal: 111 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata mista con pomodorini", q: "150g", kcal: 35 },
+          { f: "Olio extravergine d'oliva", q: "20ml", kcal: 176 },
+          { f: "Riso per risotto", q: "90g", kcal: 315 },
+          { f: "Mozzarella", q: "125g", kcal: 310 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [{ f: "Mirtilli e melograno", q: "170g", kcal: 82 }, { f: "Mandorle", q: "10 mandorle", kcal: 88 }]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Insalata + verdure grigliate", q: "200g", kcal: 48 },
+          { f: "Uova strapazzate", q: "3 uova", kcal: 220 },
+          { f: "Polenta", q: "60g", kcal: 214 }
+        ]}
+    ]
+  },
+  {
+    name: "Giovedi", short: "GIO", pranzoNote: "Carbo + proteina vegetale",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 }, { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 }, { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 }, { f: "Fragole e lamponi", q: "150g", kcal: 60 },
+          { f: "Yogurt naturale (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Cracker integrali", q: "1 pacchetto", kcal: 120 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata finocchi e radicchio", q: "150g", kcal: 36 },
+          { f: "Olio extravergine d'oliva", q: "20ml", kcal: 176 },
+          { f: "Couscous", q: "90g", kcal: 324 },
+          { f: "Lenticchie", q: "100g", kcal: 116 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [{ f: "Lamponi", q: "170g", kcal: 52 }, { f: "Mandorle", q: "10 mandorle", kcal: 88 }]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Broccoli e zucchine al vapore", q: "200g", kcal: 50 },
+          { f: "Trota al forno", q: "180g", kcal: 243 },
+          { f: "Quinoa", q: "50g", kcal: 180 }
+        ]}
+    ]
+  },
+  {
+    name: "Venerdi", short: "VEN", pranzoNote: "Pesce",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 }, { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 }, { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 }, { f: "Mirtilli e melograno", q: "150g", kcal: 82 },
+          { f: "Yogurt greco (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Gallette di riso", q: "3 gallette", kcal: 114 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata verde con carote", q: "150g", kcal: 38 },
+          { f: "Olio extravergine d'oliva", q: "20ml", kcal: 176 },
+          { f: "Platessa alla piastra", q: "180g", kcal: 162 },
+          { f: "Pane integrale", q: "60g", kcal: 147 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [{ f: "Fragole e mirtilli", q: "170g", kcal: 65 }, { f: "Mandorle", q: "10 mandorle", kcal: 88 }]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Passato di verdure", q: "300ml", kcal: 70 },
+          { f: "Lenticchie rosse", q: "100g", kcal: 127 },
+          { f: "Pane integrale", q: "80g", kcal: 196 }
+        ]}
+    ]
+  },
+  {
+    name: "Sabato", short: "SAB", pranzoNote: "Uova",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 }, { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 }, { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 }, { f: "Lamponi e fragole", q: "150g", kcal: 62 },
+          { f: "Yogurt naturale (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Gallette di mais", q: "3 gallette", kcal: 111 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata mista con pomodorini", q: "150g", kcal: 35 },
+          { f: "Uova al tegamino/sode", q: "3 uova", kcal: 220 },
+          { f: "Patate lesse", q: "200g", kcal: 156 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [{ f: "Melograno e mirtilli", q: "170g", kcal: 82 }, { f: "Mandorle", q: "10 mandorle", kcal: 88 }]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Melanzane e zucchine grigliate", q: "200g", kcal: 52 },
+          { f: "Salmone al forno", q: "120g", kcal: 250 },
+          { f: "Patate al forno", q: "240g", kcal: 187 }
+        ]}
+    ]
+  },
+  {
+    name: "Domenica", short: "DOM", pranzoNote: "Carbo + proteina vegetale",
+    meals: [
+      { name: "Colazione", time: "6:00", icon: "☀️", color: "#EF9F27", bg: "rgba(239,159,39,0.12)",
+        foods: [
+          { f: "Fiocchi d'avena", q: "20g", kcal: 72 }, { f: "Crusca d'avena", q: "10g", kcal: 26 },
+          { f: "Semi di lino macinati", q: "5g", kcal: 27 }, { f: "Olio di lino", q: "10ml", kcal: 90 },
+          { f: "Semi di zucca", q: "10g", kcal: 57 }, { f: "Mirtilli e lamponi", q: "150g", kcal: 57 },
+          { f: "Yogurt greco (2% grassi)", q: "200g", kcal: 118 }
+        ]},
+      { name: "Spuntino mattina", time: "10:00", icon: "🍎", color: "#1D9E75", bg: "rgba(29,158,117,0.12)",
+        foods: [{ f: "Cracker integrali", q: "1 pacchetto", kcal: 120 }]},
+      { name: "Pranzo", time: "13:00", icon: "🍽", color: "#378ADD", bg: "rgba(55,138,221,0.12)",
+        foods: [
+          { f: "Insalata rucola e pomodori", q: "150g", kcal: 35 },
+          { f: "Olio extravergine d'oliva", q: "20ml", kcal: 176 },
+          { f: "Orzo con verdure", q: "90g", kcal: 315 },
+          { f: "Formaggio fresco", q: "60g", kcal: 108 }
+        ]},
+      { name: "Spuntino pomeriggio", time: "16:30", icon: "🍓", color: "#5DCAA5", bg: "rgba(93,202,165,0.12)",
+        foods: [{ f: "Fragole e mirtilli", q: "170g", kcal: 65 }, { f: "Mandorle", q: "10 mandorle", kcal: 88 }]},
+      { name: "Cena", time: "20:00", icon: "🌙", color: "#7F77DD", bg: "rgba(127,119,221,0.12)",
+        foods: [
+          { f: "Minestrone di verdure", q: "300ml", kcal: 75 },
+          { f: "Vitello alla piastra", q: "160g", kcal: 214 },
+          { f: "Miglio", q: "50g", kcal: 180 }
+        ]}
+    ]
+  }
+];
+
+function mealTotal(meal) { return meal.foods.reduce(function(s,f){ return s+f.kcal; }, 0); }
+function dayTotal(day)   { return day.meals.reduce(function(s,m){ return s+mealTotal(m); }, 0); }
+
+// CURRENT DAY (0=Mon)
+var jsDay = new Date().getDay();
+var todayIdx = jsDay === 0 ? 6 : jsDay - 1;
+
+// HEADER DATE
+(function(){
+  var d = new Date();
+  var opts = { weekday:'short', day:'numeric', month:'short' };
+  document.getElementById('headerDate').innerHTML =
+    d.toLocaleDateString('it-IT', opts).replace(',','') + '<br>' + d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+})();
+
+// PAGE SWITCHING
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// RENDER MEAL CARDS
+function renderMeals(day, containerId) {
+  var container = document.getElementById(containerId);
+  container.innerHTML = '';
+  var total = dayTotal(day);
+  day.meals.forEach(function(meal, mi) {
+    var mt = mealTotal(meal);
+    var pct = Math.round(mt / total * 100);
+    var card = document.createElement('div');
+    card.className = 'meal-card';
+    card.innerHTML =
+      '<div class="meal-header" onclick="toggleMeal(this)">' +
+        '<div class="meal-header-left">' +
+          '<div class="meal-icon" style="background:' + meal.bg + '">' + meal.icon + '</div>' +
+          '<div>' +
+            '<div class="meal-name">' + meal.name + '</div>' +
+            '<div class="meal-time">' + meal.time + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;">' +
+          '<span class="meal-kcal" style="color:' + meal.color + '">' + mt + '</span>' +
+          '<span style="font-size:11px;color:var(--text3);margin-left:2px;">kcal</span>' +
+          '<span class="meal-chevron">&#8964;</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="progress-wrap" style="margin:0 16px 8px;">' +
+        '<div class="progress-bar" style="width:' + pct + '%;background:' + meal.color + '"></div>' +
+      '</div>' +
+      '<div class="food-list">' +
+        meal.foods.map(function(food) {
+          return '<div class="food-row">' +
+            '<div class="food-name">' + food.f + '</div>' +
+            '<div class="food-qty">' + food.q + '</div>' +
+            '<div class="food-kcal-badge" style="background:' + meal.bg + ';color:' + meal.color + '">' + food.kcal + ' kcal</div>' +
+          '</div>';
+        }).join('') +
+        '<div class="food-total-row">' +
+          '<span class="food-total-label">Subtotale</span>' +
+          '<span class="food-total-val" style="color:' + meal.color + '">' + mt + ' kcal (' + pct + '%)</span>' +
+        '</div>' +
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function toggleMeal(header) {
+  var card = header.closest('.meal-card');
+  card.classList.toggle('open');
+}
+
+// TODAY PAGE
+(function(){
+  var today = DAYS[todayIdx];
+  document.getElementById('todayName').textContent = today.name;
+  document.getElementById('todayNote').textContent = 'Pranzo: ' + today.pranzoNote;
+  document.getElementById('todayKcal').textContent = dayTotal(today);
+  renderMeals(today, 'mealCards');
+})();
+
+// WEEK PAGE
+var selectedWeekDay = todayIdx;
+
+function buildWeekPills() {
+  var container = document.getElementById('weekPills');
+  DAYS.forEach(function(day, i) {
+    var btn = document.createElement('button');
+    btn.className = 'week-pill' + (i === todayIdx ? ' active' : '');
+    btn.textContent = day.short;
+    btn.onclick = function() {
+      document.querySelectorAll('.week-pill').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      selectedWeekDay = i;
+      updateWeekView(i);
+    };
+    container.appendChild(btn);
+  });
+}
+
+function updateWeekView(i) {
+  var day = DAYS[i];
+  document.getElementById('weekDayName').textContent = day.name;
+  document.getElementById('weekDayNote').textContent = 'Pranzo: ' + day.pranzoNote;
+  document.getElementById('weekDayKcal').textContent = dayTotal(day);
+  renderMeals(day, 'weekMealCards');
+}
+
+buildWeekPills();
+updateWeekView(todayIdx);
+
+// WATER TRACKER
+var waterCount = parseInt(localStorage.getItem('water_' + new Date().toDateString()) || '0');
+
+function renderWater() {
+  var drops = document.getElementById('waterDrops');
+  drops.innerHTML = '';
+  for (var i = 0; i < 10; i++) {
+    var drop = document.createElement('div');
+    drop.className = 'water-drop ' + (i < waterCount ? 'filled' : 'empty');
+    drop.innerHTML = i < waterCount ? '💧' : '';
+    drop.dataset.idx = i;
+    drop.onclick = function() {
+      var idx = parseInt(this.dataset.idx);
+      waterCount = idx < waterCount ? idx : idx + 1;
+      localStorage.setItem('water_' + new Date().toDateString(), waterCount);
+      renderWater();
+    };
+    drops.appendChild(drop);
+  }
+  document.getElementById('waterCount').textContent = waterCount;
+  var pct = Math.min(waterCount / 10 * 100, 100);
+  document.getElementById('waterBar').style.width = pct + '%';
+  document.getElementById('waterLabel').textContent = waterCount + ' / 10 bicchieri (250ml ciascuno) = ' + (waterCount * 0.25).toFixed(2) + ' L';
+}
+renderWater();
+
+// OBIETTIVO
+var weights = JSON.parse(localStorage.getItem('weights') || '[]');
+
+function renderGoal() {
+  var milestones = [
+    { label: 'Primo traguardo', kg: 85, month: 'Mese 1' },
+    { label: 'Meta percorso', kg: 82, month: 'Mese 2-3' },
+    { label: 'Rettilineo finale', kg: 78, month: 'Mese 4' },
+    { label: 'Obiettivo', kg: 75, month: 'Mese 5' }
+  ];
+  var currentWeight = weights.length > 0 ? weights[weights.length-1].v : 88;
+  var progress = Math.max(0, Math.min(100, Math.round((88 - currentWeight) / (88 - 75) * 100)));
+  document.getElementById('goalBar').style.width = progress + '%';
+  document.getElementById('goalText').textContent = progress + '% completato — ' + Math.max(0, (currentWeight - 75).toFixed(1)) + ' kg al traguardo';
+
+  var hist = document.getElementById('weightHistory');
+  if (weights.length > 0) {
+    var last = weights[weights.length-1];
+    var delta = weights.length > 1 ? (last.v - weights[0].v).toFixed(1) : null;
+    hist.innerHTML = 'Peso attuale: <b style="color:var(--green)">' + last.v + ' kg</b>' +
+      (delta ? ' &nbsp; Variazione: <b style="color:' + (delta <= 0 ? 'var(--teal)' : 'var(--pink)') + '">' + (delta > 0 ? '+' : '') + delta + ' kg</b>' : '');
+  }
+
+  var mc = document.getElementById('milestones');
+  mc.innerHTML = milestones.map(function(m) {
+    var reached = currentWeight <= m.kg;
+    var active = !reached && currentWeight > m.kg;
+    return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:0.5px solid var(--border);">' +
+      '<div style="width:10px;height:10px;border-radius:50%;background:' + (reached ? 'var(--green)' : active ? 'var(--amber)' : 'var(--border)') + ';flex-shrink:0;"></div>' +
+      '<div style="flex:1;font-size:14px;color:' + (reached ? 'var(--teal)' : 'var(--text)') + '">' + m.label + ' <span style="font-size:11px;color:var(--text3);">(' + m.month + ')</span></div>' +
+      '<div style="font-size:14px;font-weight:500;color:' + (reached ? 'var(--teal)' : 'var(--text2)') + '">' + m.kg + ' kg</div>' +
+    '</div>';
+  }).join('');
+}
+
+function saveWeight() {
+  var v = parseFloat(document.getElementById('weightInput').value);
+  if (isNaN(v) || v < 40 || v > 200) return;
+  weights.push({ d: new Date().toLocaleDateString('it-IT'), v: v });
+  localStorage.setItem('weights', JSON.stringify(weights));
+  document.getElementById('weightInput').value = '';
+  renderGoal();
+}
+
+renderGoal();
+
+// SERVICE WORKER
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
